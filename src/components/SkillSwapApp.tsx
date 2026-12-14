@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
-  BookOpen,
   CalendarCheck2,
   CheckCircle2,
   Coins,
@@ -21,6 +20,7 @@ import {
 import { MarketplaceView } from "./MarketplaceView";
 import { MentorDeskView } from "./MentorDeskView";
 import { MySessionsView } from "./MySessionsView";
+import { SkillSwapLogo } from "./SkillSwapLogo";
 import { WalletView } from "./WalletView";
 import type { AppStatePayload, SkillLevel } from "@/lib/types";
 
@@ -458,9 +458,7 @@ export function SkillSwapApp() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Brand */}
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-indigo-500/20">
-                <BookOpen className="h-5 w-5" />
-              </div>
+              <SkillSwapLogo className="h-10 w-10 shrink-0 drop-shadow-sm" />
               <div>
                 <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-xl font-extrabold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-fuchsia-400">
                   SkillSwap
@@ -746,17 +744,106 @@ export function SkillSwapApp() {
         ) : state ? (
           <>
             {activeTab === "marketplace" && (
-              <MarketplaceView
-                offers={state.offers}
-                categories={state.categories}
-                activeMember={state.activeMember}
-                mySessions={state.mySessions}
-                serverNow={state.serverNow}
-                recommendedOfferIds={state.recommendedOfferIds}
-                leaderboard={state.leaderboard}
-                busyAction={busyAction}
-                onBookSlot={handleBookSlot}
-              />
+              <>
+                {/* Editorial Hero Overview & Active Member Snapshot */}
+                <section className="animate-fade-up grid gap-4 rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-sm backdrop-blur-md lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900/90">
+                  <div className="flex flex-col justify-between lg:col-span-8">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-600/15 dark:bg-indigo-950/70 dark:text-indigo-300">
+                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                        {state.offers.filter((o) => !o.isFullyBooked).length}{" "}
+                        open skill sessions · 100% credit-backed
+                      </span>
+                      <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+                        Swap an hour of what you know for a skill you want to
+                        master.
+                      </h2>
+                      <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
+                        Book live 1-on-1 peer sessions with time credits instead
+                        of money. Every booking, 2-hour cancellation refund, and
+                        mentor payout is verified on the ledger.
+                      </p>
+                    </div>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("mentor")}
+                        className="rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:brightness-110 active:scale-95"
+                      >
+                        + Teach a Skill
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("sessions")}
+                        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        My Sessions ({state.mySessions.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("wallet")}
+                        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        Credit Ledger ({state.ledger.length})
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Active Member Snapshot Card */}
+                  <div className="flex flex-col justify-between rounded-xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50/80 via-white to-fuchsia-50/60 p-4 lg:col-span-4 dark:border-indigo-900/50 dark:from-indigo-950/50 dark:via-slate-900 dark:to-fuchsia-950/30">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-extrabold text-white shadow-sm ring-2 ring-white dark:ring-slate-900"
+                        style={{
+                          backgroundColor: state.activeMember.avatarColor,
+                        }}
+                      >
+                        {state.activeMember.name.charAt(0)}
+                      </span>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                          {state.activeMember.name}
+                        </p>
+                        <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                          {state.activeMember.tagline}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2.5">
+                      <div className="rounded-lg bg-white/90 p-2.5 shadow-2xs dark:bg-slate-950/60">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase">
+                          Available Credits
+                        </p>
+                        <p className="mt-0.5 text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
+                          {state.activeMember.balance} cr
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-white/90 p-2.5 shadow-2xs dark:bg-slate-950/60">
+                        <p className="text-[10px] font-bold text-slate-400 uppercase">
+                          Active Bookings
+                        </p>
+                        <p className="mt-0.5 text-lg font-extrabold text-slate-900 dark:text-white">
+                          {state.activeMember.activeBookingsCount} / 3
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                <MarketplaceView
+                  offers={state.offers}
+                  members={state.members}
+                  categories={state.categories}
+                  activeMember={state.activeMember}
+                  mySessions={state.mySessions}
+                  serverNow={state.serverNow}
+                  recommendedOfferIds={state.recommendedOfferIds}
+                  leaderboard={state.leaderboard}
+                  busyAction={busyAction}
+                  onBookSlot={handleBookSlot}
+                />
+              </>
             )}
 
             {activeTab === "wallet" && (
