@@ -95,6 +95,14 @@ const CATEGORY_THEMES: Record<
   },
 };
 
+const SUBJECT_TILE_GRADIENTS: Record<string, string> = {
+  Programming: "from-sky-500 to-blue-600",
+  Design: "from-rose-500 to-pink-600",
+  Music: "from-emerald-400 to-teal-600",
+  Languages: "from-fuchsia-500 to-purple-600",
+  Academics: "from-amber-400 to-orange-500",
+};
+
 function getCategoryTheme(category: string) {
   return (
     CATEGORY_THEMES[category] ?? {
@@ -253,6 +261,69 @@ export function MarketplaceView({
 
   return (
     <div className="space-y-6">
+      {/* Byju's-style Colorful Subject Tiles ("Browse by Subject") */}
+      <section
+        aria-label="Browse by subject"
+        className="animate-fade-up rounded-3xl border border-purple-100 bg-white p-5 shadow-[0_8px_24px_rgba(109,40,217,0.06)] dark:border-slate-800 dark:bg-slate-900"
+      >
+        <div className="mb-3.5 flex items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
+              Popular Skill Subjects
+            </h2>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Tap any subject tile to filter live peer offers
+            </p>
+          </div>
+          {categoryFilter !== "ALL" && (
+            <button
+              type="button"
+              onClick={() => setCategoryFilter("ALL")}
+              className="text-xs font-bold text-purple-700 hover:underline dark:text-purple-400"
+            >
+              Show All Subjects
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {categories.map((cat) => {
+            const isSelected = categoryFilter === cat;
+            const grad =
+              SUBJECT_TILE_GRADIENTS[cat] ?? "from-indigo-500 to-purple-600";
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() =>
+                  setCategoryFilter((prev) => (prev === cat ? "ALL" : cat))
+                }
+                className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br ${grad} p-4 text-left text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-95 ${
+                  isSelected
+                    ? "ring-4 ring-purple-500/40 ring-offset-2 dark:ring-offset-slate-950"
+                    : ""
+                }`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-bold tracking-wide text-white/80 uppercase">
+                    Subject
+                  </span>
+                  <span className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-extrabold backdrop-blur-xs">
+                    {categoryCounts[cat] ?? 0}
+                  </span>
+                </div>
+                <p className="mt-3 text-sm font-extrabold tracking-tight">
+                  {cat}
+                </p>
+                <p className="mt-0.5 text-[11px] text-white/85">
+                  {isSelected ? "Filtered ✓" : "Explore offers →"}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
       {/* Recommended for You */}
       {recommendedOffers.length > 0 && (
         <section
@@ -700,19 +771,53 @@ export function MarketplaceView({
           )}
         </div>
 
-        {/* Right Column: Leaderboard & How It Works */}
+        {/* Right Column: Byju's-style Leaderboard & Fair-Credit Rules */}
         <aside className="space-y-4 lg:col-span-3">
-          <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="rounded-3xl border border-purple-100 bg-white p-4 shadow-[0_8px_24px_rgba(109,40,217,0.06)] dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-xs">
                 <Award className="h-4 w-4" />
               </span>
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
-                  Top Mentors
+                  Mentor Leaderboard
                 </h2>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  By completed sessions
+                  Ranked by completed sessions
+                </p>
+              </div>
+            </div>
+
+            {/* Byju's-style Cyan Rank Summary Card */}
+            <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-2xl bg-gradient-to-r from-sky-50 to-cyan-50 p-2.5 text-center dark:from-sky-950/50 dark:to-cyan-950/40">
+              <div>
+                <p className="text-[9px] font-bold tracking-wide text-sky-700 uppercase dark:text-sky-300">
+                  Your Rank
+                </p>
+                <p className="text-sm font-extrabold text-slate-900 dark:text-white">
+                  #
+                  {Math.max(
+                    1,
+                    leaderboard.findIndex(
+                      (e) => e.mentorId === activeMember.id
+                    ) + 1
+                  )}
+                </p>
+              </div>
+              <div>
+                <p className="text-[9px] font-bold tracking-wide text-sky-700 uppercase dark:text-sky-300">
+                  Balance
+                </p>
+                <p className="text-sm font-extrabold text-purple-700 dark:text-purple-400">
+                  {activeMember.balance} cr
+                </p>
+              </div>
+              <div>
+                <p className="text-[9px] font-bold tracking-wide text-sky-700 uppercase dark:text-sky-300">
+                  Taught
+                </p>
+                <p className="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">
+                  {activeMember.completedTaughtCount}
                 </p>
               </div>
             </div>

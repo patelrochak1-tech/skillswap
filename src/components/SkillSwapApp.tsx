@@ -443,12 +443,12 @@ export function SkillSwapApp() {
     state?.mentorBookings.filter((b) => b.canComplete).length ?? 0;
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-indigo-50/40 to-fuchsia-50/40 pb-14 text-slate-900 dark:from-slate-950 dark:via-indigo-950/25 dark:to-slate-950 dark:text-slate-100">
+    <div className="relative min-h-screen overflow-x-hidden bg-[#F7F6FB] pb-14 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       {/* Ambient Animated Background Glows */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="animate-float-slow absolute -top-24 -left-24 h-80 w-80 rounded-full bg-indigo-400/15 blur-3xl dark:bg-indigo-600/15" />
+        <div className="animate-float-slow absolute -top-24 -left-24 h-80 w-80 rounded-full bg-purple-400/15 blur-3xl dark:bg-purple-600/15" />
         <div
-          className="animate-float-slow absolute top-1/3 -right-28 h-96 w-96 rounded-full bg-fuchsia-400/15 blur-3xl dark:bg-fuchsia-600/15"
+          className="animate-float-slow absolute top-1/3 -right-28 h-96 w-96 rounded-full bg-fuchsia-400/12 blur-3xl dark:bg-fuchsia-600/15"
           style={{ animationDelay: "-4s" }}
         />
       </div>
@@ -746,94 +746,179 @@ export function SkillSwapApp() {
           <>
             {activeTab === "marketplace" && (
               <>
-                {/* Editorial Hero Overview & Active Member Snapshot */}
-                <section className="animate-fade-up grid gap-4 rounded-2xl border border-slate-200/90 bg-white/90 p-5 shadow-sm backdrop-blur-md lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900/90">
-                  <div className="flex flex-col justify-between lg:col-span-8">
-                    <div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-[11px] font-bold text-indigo-700 ring-1 ring-indigo-600/15 dark:bg-indigo-950/70 dark:text-indigo-300">
-                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                        {state.offers.filter((o) => !o.isFullyBooked).length}{" "}
-                        open skill sessions · 100% credit-backed
-                      </span>
-                      <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
-                        Swap an hour of what you know for a skill you want to
-                        master.
-                      </h2>
-                      <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
-                        Book live 1-on-1 peer sessions with time credits instead
-                        of money. Every booking, 2-hour cancellation refund, and
-                        mentor payout is verified on the ledger.
-                      </p>
-                    </div>
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("mentor")}
-                        className="rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:brightness-110 active:scale-95"
-                      >
-                        + Teach a Skill
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("sessions")}
-                        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
-                      >
-                        My Sessions ({state.mySessions.length})
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setActiveTab("wallet")}
-                        className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
-                      >
-                        Credit Ledger ({state.ledger.length})
-                      </button>
-                    </div>
-                  </div>
+                    {/* Hero + Active Member Snapshot */}
+                    <section className="animate-fade-up grid gap-4 rounded-3xl border border-purple-100 bg-white p-5 shadow-[0_8px_28px_rgba(109,40,217,0.07)] lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
+                      <div className="flex flex-col justify-between lg:col-span-8">
+                        <div>
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-purple-50 px-3 py-1 text-[11px] font-bold text-purple-700 ring-1 ring-purple-600/15 dark:bg-purple-950/70 dark:text-purple-300">
+                            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                            {
+                              state.offers.filter((o) => !o.isFullyBooked)
+                                .length
+                            }{" "}
+                            open 1-on-1 sessions · Zero fees · Ledger-verified
+                          </span>
+                          <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl dark:text-white">
+                            Teach one hour. Learn one hour.{" "}
+                            <span className="bg-gradient-to-r from-purple-700 via-fuchsia-600 to-indigo-600 bg-clip-text text-transparent dark:from-purple-400 dark:to-fuchsia-400">
+                              Keep every credit honest.
+                            </span>
+                          </h2>
+                          <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400">
+                            Peer-to-peer skill exchange where students teach
+                            what they know and book live sessions with time
+                            credits instead of money.
+                          </p>
+                        </div>
+                        <div className="mt-4 flex flex-wrap gap-2.5">
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("mentor")}
+                            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-purple-700 via-violet-600 to-fuchsia-600 px-4 py-2.5 text-xs font-bold text-white shadow-md shadow-purple-500/20 transition hover:brightness-110 active:scale-95"
+                          >
+                            + Create Skill Offer
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("sessions")}
+                            className="rounded-2xl border border-purple-200 bg-purple-50/70 px-4 py-2.5 text-xs font-bold text-purple-800 transition hover:bg-purple-100 active:scale-95 dark:border-purple-800 dark:bg-purple-950/40 dark:text-purple-200"
+                          >
+                            My Sessions ({state.mySessions.length})
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("wallet")}
+                            className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-95 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                          >
+                            Credit Wallet ({state.activeMember.balance} cr)
+                          </button>
+                        </div>
+                      </div>
 
-                  {/* Active Member Snapshot Card */}
-                  <div className="flex flex-col justify-between rounded-xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50/80 via-white to-fuchsia-50/60 p-4 lg:col-span-4 dark:border-indigo-900/50 dark:from-indigo-950/50 dark:via-slate-900 dark:to-fuchsia-950/30">
-                    <div className="flex items-center gap-3">
-                      <MemberAvatar
-                        memberId={state.activeMember.id}
-                        name={state.activeMember.name}
-                        color={state.activeMember.avatarColor}
-                        size="lg"
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
-                          {state.activeMember.name}
+                      {/* Byju's-style Active Member Rank & Credit Card */}
+                      <div className="flex flex-col justify-between rounded-2xl bg-gradient-to-br from-sky-50 via-indigo-50/70 to-purple-50 p-4 ring-1 ring-purple-100 lg:col-span-4 dark:from-indigo-950/60 dark:via-slate-900 dark:to-purple-950/40 dark:ring-purple-900/40">
+                        <div className="flex items-center gap-3">
+                          <MemberAvatar
+                            memberId={state.activeMember.id}
+                            name={state.activeMember.name}
+                            color={state.activeMember.avatarColor}
+                            size="lg"
+                          />
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
+                              {state.activeMember.name}
+                            </p>
+                            <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                              {state.activeMember.tagline}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-3.5 grid grid-cols-3 gap-2">
+                          <div className="rounded-xl bg-white p-2.5 text-center shadow-2xs dark:bg-slate-950/70">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase">
+                              Credits
+                            </p>
+                            <p className="mt-0.5 text-base font-extrabold text-purple-700 dark:text-purple-400">
+                              {state.activeMember.balance}
+                            </p>
+                          </div>
+                          <div className="rounded-xl bg-white p-2.5 text-center shadow-2xs dark:bg-slate-950/70">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase">
+                              Booked
+                            </p>
+                            <p className="mt-0.5 text-base font-extrabold text-sky-600 dark:text-sky-400">
+                              {state.activeMember.activeBookingsCount}/3
+                            </p>
+                          </div>
+                          <div className="rounded-xl bg-white p-2.5 text-center shadow-2xs dark:bg-slate-950/70">
+                            <p className="text-[10px] font-bold text-slate-400 uppercase">
+                              Taught
+                            </p>
+                            <p className="mt-0.5 text-base font-extrabold text-emerald-600 dark:text-emerald-400">
+                              {state.activeMember.completedTaughtCount}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    {/* Highlighted Problem Statement Rules Strip (Byju's Vibrant Tiles) */}
+                    <section
+                      aria-label="Core SkillSwap rules"
+                      className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+                    >
+                      <div className="rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold tracking-wide text-amber-50 uppercase">
+                            Rule 1 · Wallet
+                          </span>
+                          <span className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-extrabold">
+                            10 cr
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm font-extrabold">
+                          10 Starting Credits
                         </p>
-                        <p className="truncate text-xs text-slate-500 dark:text-slate-400">
-                          {state.activeMember.tagline}
+                        <p className="mt-0.5 text-xs text-amber-50">
+                          Balance always equals 10 + sum of every ledger entry.
                         </p>
                       </div>
-                    </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-2.5">
-                      <div className="rounded-lg bg-white/90 p-2.5 shadow-2xs dark:bg-slate-950/60">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase">
-                          Available Credits
+                      <div className="rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold tracking-wide text-sky-100 uppercase">
+                            Rule 2 · Booking Limit
+                          </span>
+                          <span className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-extrabold">
+                            Max 3
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm font-extrabold">
+                          3 Active Bookings Max
                         </p>
-                        <p className="mt-0.5 text-lg font-extrabold text-indigo-600 dark:text-indigo-400">
-                          {state.activeMember.balance} cr
+                        <p className="mt-0.5 text-xs text-sky-100">
+                          Blocks overlaps, past/taken slots, low credits &amp;
+                          own offers.
                         </p>
                       </div>
-                      <div className="rounded-lg bg-white/90 p-2.5 shadow-2xs dark:bg-slate-950/60">
-                        <p className="text-[10px] font-bold text-slate-400 uppercase">
-                          Active Bookings
+
+                      <div className="rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold tracking-wide text-rose-100 uppercase">
+                            Rule 3 · 2-Hour Policy
+                          </span>
+                          <span className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-extrabold">
+                            100% / 50%
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm font-extrabold">
+                          Fair Cancellation Refunds
                         </p>
-                        <p className="mt-0.5 text-lg font-extrabold text-slate-900 dark:text-white">
-                          {state.activeMember.activeBookingsCount} / 3
+                        <p className="mt-0.5 text-xs text-rose-100">
+                          Full refund 2h+ before start; 50% rounded down under
+                          2h.
                         </p>
                       </div>
-                    </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-indigo-100 pt-2.5 text-[11px] font-medium text-slate-500 dark:border-indigo-900/40 dark:text-slate-400">
-                      <span>Sessions taught: {state.activeMember.completedTaughtCount}</span>
-                      <span>Zero platform fees</span>
-                    </div>
-                  </div>
-                </section>
+                      <div className="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold tracking-wide text-emerald-100 uppercase">
+                            Rule 4 · Mentor Payout
+                          </span>
+                          <span className="rounded-full bg-white/25 px-2 py-0.5 text-[11px] font-extrabold">
+                            1–5★
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm font-extrabold">
+                          Complete After Start
+                        </p>
+                        <p className="mt-0.5 text-xs text-emerald-100">
+                          Mentors earn credits on completion; 1 rating per
+                          session.
+                        </p>
+                      </div>
+                    </section>
 
                 <MarketplaceView
                   offers={state.offers}
