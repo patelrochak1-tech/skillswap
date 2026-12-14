@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { MarketplaceView } from "./MarketplaceView";
+import { MemberAvatar } from "./MemberAvatar";
 import { MentorDeskView } from "./MentorDeskView";
 import { MySessionsView } from "./MySessionsView";
 import { SkillSwapLogo } from "./SkillSwapLogo";
@@ -664,12 +665,12 @@ export function SkillSwapApp() {
           {state && (
             <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <span>Viewing as:</span>
-              <span
-                className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold text-white"
-                style={{ backgroundColor: state.activeMember.avatarColor }}
-              >
-                {state.activeMember.name.charAt(0)}
-              </span>
+              <MemberAvatar
+                memberId={state.activeMember.id}
+                name={state.activeMember.name}
+                color={state.activeMember.avatarColor}
+                size="sm"
+              />
               <strong className="text-slate-800 dark:text-slate-200">
                 {state.activeMember.name}
               </strong>
@@ -792,14 +793,12 @@ export function SkillSwapApp() {
                   {/* Active Member Snapshot Card */}
                   <div className="flex flex-col justify-between rounded-xl border border-indigo-200/70 bg-gradient-to-br from-indigo-50/80 via-white to-fuchsia-50/60 p-4 lg:col-span-4 dark:border-indigo-900/50 dark:from-indigo-950/50 dark:via-slate-900 dark:to-fuchsia-950/30">
                     <div className="flex items-center gap-3">
-                      <span
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-sm font-extrabold text-white shadow-sm ring-2 ring-white dark:ring-slate-900"
-                        style={{
-                          backgroundColor: state.activeMember.avatarColor,
-                        }}
-                      >
-                        {state.activeMember.name.charAt(0)}
-                      </span>
+                      <MemberAvatar
+                        memberId={state.activeMember.id}
+                        name={state.activeMember.name}
+                        color={state.activeMember.avatarColor}
+                        size="lg"
+                      />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
                           {state.activeMember.name}
@@ -827,6 +826,11 @@ export function SkillSwapApp() {
                           {state.activeMember.activeBookingsCount} / 3
                         </p>
                       </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between border-t border-indigo-100 pt-2.5 text-[11px] font-medium text-slate-500 dark:border-indigo-900/40 dark:text-slate-400">
+                      <span>Sessions taught: {state.activeMember.completedTaughtCount}</span>
+                      <span>Zero platform fees</span>
                     </div>
                   </div>
                 </section>
@@ -877,6 +881,53 @@ export function SkillSwapApp() {
           </>
         ) : null}
       </main>
+
+      <footer className="relative z-10 mx-auto mt-14 max-w-7xl border-t border-slate-200/80 px-4 pt-6 sm:px-6 dark:border-slate-800/80">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2.5">
+            <SkillSwapLogo className="h-7 w-7" />
+            <div>
+              <p className="font-bold text-slate-800 dark:text-slate-200">
+                SkillSwap — Peer Skill Exchange
+              </p>
+              <p className="text-[11px]">
+                Teach one hour. Learn one hour. Every credit reconciled on the
+                ledger.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 font-semibold">
+            <button
+              type="button"
+              onClick={() => setActiveTab("marketplace")}
+              className="hover:text-indigo-600 dark:hover:text-indigo-400"
+            >
+              Marketplace
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("wallet")}
+              className="hover:text-indigo-600 dark:hover:text-indigo-400"
+            >
+              Wallet
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("sessions")}
+              className="hover:text-indigo-600 dark:hover:text-indigo-400"
+            >
+              My Sessions
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("mentor")}
+              className="hover:text-indigo-600 dark:hover:text-indigo-400"
+            >
+              Mentor Desk
+            </button>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

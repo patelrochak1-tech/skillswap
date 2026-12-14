@@ -8,7 +8,6 @@ import {
   BadgeCheck,
   CalendarClock,
   CheckCircle2,
-  Clock,
   Coins,
   Filter,
   Flame,
@@ -20,6 +19,7 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { MemberAvatar } from "./MemberAvatar";
 import {
   formatDateTime,
   formatDayHeader,
@@ -577,13 +577,13 @@ export function MarketplaceView({
                         {/* Human Mentor Profile Strip */}
                         <div className="mt-3.5 flex items-center gap-2.5 rounded-xl bg-slate-50/90 p-2.5 dark:bg-slate-950/60">
                           <div className="relative shrink-0">
-                            <span
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold text-white shadow-xs ring-2 ring-white dark:ring-slate-900"
-                              style={{ backgroundColor: offer.mentorAvatarColor }}
-                            >
-                              {offer.mentorName.charAt(0)}
-                            </span>
-                            <BadgeCheck className="absolute -right-1 -bottom-0.5 h-3.5 w-3.5 fill-indigo-600 text-white" />
+                            <MemberAvatar
+                              memberId={offer.mentorId}
+                              name={offer.mentorName}
+                              color={offer.mentorAvatarColor}
+                              size="md"
+                            />
+                            <BadgeCheck className="absolute -right-0.5 -bottom-0.5 h-3.5 w-3.5 fill-indigo-600 text-white" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center gap-1.5">
@@ -736,12 +736,12 @@ export function MarketplaceView({
                     >
                       #{idx + 1}
                     </span>
-                    <span
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white shadow-xs"
-                      style={{ backgroundColor: entry.avatarColor }}
-                    >
-                      {entry.mentorName.charAt(0)}
-                    </span>
+                    <MemberAvatar
+                      memberId={entry.mentorId}
+                      name={entry.mentorName}
+                      color={entry.avatarColor}
+                      size="sm"
+                    />
                     <div>
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
                         {entry.mentorName}
