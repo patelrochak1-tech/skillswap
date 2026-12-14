@@ -1,13 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import {
-  Calendar,
-  Clock,
-  List,
-  Star,
-  XCircle,
-} from "lucide-react";
+import { Calendar, Clock, List, Star, XCircle } from "lucide-react";
 import {
   formatDateTime,
   formatDayHeader,
@@ -31,13 +25,20 @@ interface MySessionsViewProps {
 
 const STATUS_STYLES: Record<BookingStatus, string> = {
   Booked:
-    "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300",
+    "bg-indigo-100 text-indigo-700 ring-1 ring-indigo-500/20 dark:bg-indigo-950/70 dark:text-indigo-300",
   Completed:
-    "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300",
+    "bg-emerald-100 text-emerald-700 ring-1 ring-emerald-500/20 dark:bg-emerald-950/70 dark:text-emerald-300",
   Cancelled:
-    "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+    "bg-slate-200 text-slate-700 ring-1 ring-slate-400/20 dark:bg-slate-800 dark:text-slate-300",
 };
 
+const ACCENT_BORDER: Record<BookingStatus, string> = {
+  Booked: "border-l-4 border-l-indigo-500",
+  Completed: "border-l-4 border-l-emerald-500",
+  Cancelled: "border-l-4 border-l-slate-400",
+};
+
+const STAR_LABELS = ["", "Needs work", "Fair", "Good", "Great", "Amazing!"];
 const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
 
 export function MySessionsView({
@@ -53,13 +54,13 @@ export function MySessionsView({
   const [pendingRatings, setPendingRatings] = useState<Record<string, number>>(
     {}
   );
+  const [hoveredStars, setHoveredStars] = useState<Record<string, number>>({});
 
   const filteredSessions = useMemo(() => {
     if (statusFilter === "ALL") return sessions;
     return sessions.filter((s) => s.status === statusFilter);
   }, [sessions, statusFilter]);
 
-  // Combine upcoming Booked sessions (learner + mentor) for the 7-day calendar view
   const calendarDays = useMemo(() => {
     const nowMs = new Date(serverNow).getTime();
     const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
@@ -127,9 +128,9 @@ export function MySessionsView({
   }, [sessions, mentorBookings, serverNow]);
 
   return (
-    <div className="space-y-5">
+    <div className="animate-fade-up space-y-5">
       {/* Controls Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
         <div className="flex flex-wrap items-center gap-1.5">
           {(["ALL", "Booked", "Completed", "Cancelled"] as const).map(
             (status) => (
@@ -137,9 +138,9 @@ export function MySessionsView({
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
                   statusFilter === status
-                    ? "bg-indigo-600 text-white"
+                    ? "bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white shadow-xs"
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                 }`}
               >
@@ -149,13 +150,13 @@ export function MySessionsView({
           )}
         </div>
 
-        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-950">
+        <div className="inline-flex rounded-xl border border-slate-200 bg-slate-100/80 p-1 dark:border-slate-700 dark:bg-slate-950">
           <button
             type="button"
             onClick={() => setViewMode("list")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition ${
               viewMode === "list"
-                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-slate-100"
+                ? "bg-white text-indigo-700 shadow-xs dark:bg-slate-800 dark:text-indigo-300"
                 : "text-slate-600 dark:text-slate-400"
             }`}
           >
@@ -167,7 +168,7 @@ export function MySessionsView({
             onClick={() => setViewMode("calendar")}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-semibold transition ${
               viewMode === "calendar"
-                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-slate-100"
+                ? "bg-white text-indigo-700 shadow-xs dark:bg-slate-800 dark:text-indigo-300"
                 : "text-slate-600 dark:text-slate-400"
             }`}
           >
@@ -178,7 +179,7 @@ export function MySessionsView({
       </div>
 
       {viewMode === "calendar" ? (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+        <section className="animate-fade-up rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900/95">
           <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
             Upcoming Schedule (Learner & Mentor)
           </h2>
@@ -200,23 +201,23 @@ export function MySessionsView({
               {calendarDays.map((day) => (
                 <div
                   key={day.key}
-                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/50"
+                  className="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-indigo-50/30 p-3.5 dark:border-slate-800 dark:from-slate-950/60 dark:to-indigo-950/20"
                 >
-                  <h3 className="text-xs font-bold tracking-wide text-slate-700 uppercase dark:text-slate-300">
+                  <h3 className="text-xs font-extrabold tracking-wide text-indigo-700 uppercase dark:text-indigo-400">
                     {day.label}
                   </h3>
-                  <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                  <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
                     {day.events.map((ev) => (
                       <div
                         key={`${ev.role}-${ev.id}`}
-                        className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900"
+                        className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900"
                       >
                         <div>
                           <div className="flex items-center gap-2">
                             <span
-                              className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+                              className={`rounded-md px-2 py-0.5 text-[11px] font-bold ${
                                 ev.role === "Mentor"
-                                  ? "bg-purple-100 text-purple-700 dark:bg-purple-950/70 dark:text-purple-300"
+                                  ? "bg-fuchsia-100 text-fuchsia-700 dark:bg-fuchsia-950/70 dark:text-fuchsia-300"
                                   : "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"
                               }`}
                             >
@@ -234,11 +235,11 @@ export function MySessionsView({
                           </p>
                         </div>
                         <div className="text-right">
-                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
                             {formatShortTime(ev.startTime)} –{" "}
                             {formatShortTime(ev.endTime)}
                           </p>
-                          <p className="text-[11px] text-indigo-600 dark:text-indigo-400">
+                          <p className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">
                             {ev.credits} cr
                           </p>
                         </div>
@@ -251,8 +252,8 @@ export function MySessionsView({
           )}
         </section>
       ) : filteredSessions.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-700 dark:bg-slate-900">
-          <p className="text-base font-semibold text-slate-800 dark:text-slate-200">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/95 p-10 text-center dark:border-slate-700 dark:bg-slate-900/95">
+          <p className="text-base font-bold text-slate-800 dark:text-slate-200">
             No sessions found
           </p>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -263,7 +264,7 @@ export function MySessionsView({
         </div>
       ) : (
         <div className="space-y-3">
-          {filteredSessions.map((session) => {
+          {filteredSessions.map((session, idx) => {
             const msUntilStart =
               new Date(session.startTime).getTime() -
               new Date(serverNow).getTime();
@@ -272,11 +273,13 @@ export function MySessionsView({
               ? session.creditsPaid
               : Math.floor(session.creditsPaid * 0.5);
             const chosenStars = pendingRatings[session.id] ?? 5;
+            const displayStars = hoveredStars[session.id] ?? chosenStars;
 
             return (
               <article
                 key={session.id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+                style={{ animationDelay: `${idx * 45}ms` }}
+                className={`animate-fade-up rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-xs transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900/95 ${ACCENT_BORDER[session.status]}`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
@@ -285,8 +288,11 @@ export function MySessionsView({
                         {session.id}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[session.status]}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLES[session.status]}`}
                       >
+                        {session.status === "Booked" && (
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-indigo-500" />
+                        )}
                         {session.status}
                       </span>
                       <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -314,12 +320,12 @@ export function MySessionsView({
                       <>
                         <p className="text-xs text-slate-600 dark:text-slate-400">
                           {fullRefund ? (
-                            <span className="font-medium text-emerald-700 dark:text-emerald-400">
+                            <span className="font-semibold text-emerald-700 dark:text-emerald-400">
                               2h+ before start → Full refund ({expectedRefund}{" "}
                               cr)
                             </span>
                           ) : (
-                            <span className="font-medium text-amber-700 dark:text-amber-400">
+                            <span className="font-semibold text-amber-700 dark:text-amber-400">
                               &lt;2h before start → 50% refund ({expectedRefund}{" "}
                               cr)
                             </span>
@@ -329,7 +335,7 @@ export function MySessionsView({
                           type="button"
                           disabled={busyAction === `cancel-${session.id}`}
                           onClick={() => onCancelBooking(session.id)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-950"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-1.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 active:scale-95 disabled:opacity-60 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300 dark:hover:bg-rose-950"
                         >
                           <XCircle className="h-3.5 w-3.5" />
                           {busyAction === `cancel-${session.id}`
@@ -355,29 +361,44 @@ export function MySessionsView({
                     {session.status === "Completed" && (
                       <div>
                         {session.rating !== null ? (
-                          <div className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                          <div className="inline-flex items-center gap-1.5 rounded-xl bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 ring-1 ring-amber-400/30 dark:bg-amber-950/50 dark:text-amber-300">
                             <Star className="h-3.5 w-3.5 fill-current" />
                             Rated {session.rating} / 5
                           </div>
                         ) : (
-                          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2 dark:border-slate-700 dark:bg-slate-950">
-                            <span className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                              Rate:
+                          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-amber-200 bg-amber-50/70 p-2.5 dark:border-amber-800/50 dark:bg-slate-950">
+                            <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                              {STAR_LABELS[displayStars]}:
                             </span>
-                            <div className="flex items-center gap-0.5">
+                            <div
+                              className="flex items-center gap-0.5"
+                              onMouseLeave={() =>
+                                setHoveredStars((prev) => {
+                                  const next = { ...prev };
+                                  delete next[session.id];
+                                  return next;
+                                })
+                              }
+                            >
                               {[1, 2, 3, 4, 5].map((num) => (
                                 <button
                                   key={num}
                                   type="button"
                                   aria-label={`Rate ${num} star${num > 1 ? "s" : ""}`}
+                                  onMouseEnter={() =>
+                                    setHoveredStars((prev) => ({
+                                      ...prev,
+                                      [session.id]: num,
+                                    }))
+                                  }
                                   onClick={() =>
                                     setPendingRatings((prev) => ({
                                       ...prev,
                                       [session.id]: num,
                                     }))
                                   }
-                                  className={`p-0.5 transition ${
-                                    num <= chosenStars
+                                  className={`p-0.5 transition-transform hover:scale-125 ${
+                                    num <= displayStars
                                       ? "text-amber-500"
                                       : "text-slate-300 dark:text-slate-600"
                                   }`}
@@ -392,7 +413,7 @@ export function MySessionsView({
                               onClick={() =>
                                 onRateBooking(session.id, chosenStars)
                               }
-                              className="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                              className="rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1 text-xs font-semibold text-white shadow-xs transition hover:brightness-110 active:scale-95 disabled:opacity-60"
                             >
                               {busyAction === `rate-${session.id}`
                                 ? "Saving..."

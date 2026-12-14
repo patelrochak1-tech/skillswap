@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
   BookOpen,
@@ -11,6 +11,7 @@ import {
   Moon,
   RefreshCw,
   RotateCcw,
+  Sparkles,
   Store,
   Sun,
   Users,
@@ -30,6 +31,26 @@ interface BannerMessage {
   text: string;
 }
 
+const CONFETTI_COLORS = [
+  "#6366F1",
+  "#EC4899",
+  "#10B981",
+  "#F59E0B",
+  "#06B6D4",
+  "#8B5CF6",
+];
+
+const CONFETTI_PARTICLES = Array.from({ length: 14 }, (_, i) => {
+  const angle = (i / 14) * Math.PI * 2;
+  const dist = 48 + (i % 3) * 22;
+  return {
+    id: i,
+    tx: `${Math.round(Math.cos(angle) * dist)}px`,
+    ty: `${Math.round(Math.sin(angle) * dist)}px`,
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+  };
+});
+
 export function SkillSwapApp() {
   const [state, setState] = useState<AppStatePayload | null>(null);
   const [memberId, setMemberId] = useState<string>("aarav");
@@ -39,6 +60,26 @@ export function SkillSwapApp() {
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [banner, setBanner] = useState<BannerMessage | null>(null);
   const [darkMode, setDarkMode] = useState<boolean>(false);
+  const [balanceFlashKey, setBalanceFlashKey] = useState<number>(0);
+  const [burstKey, setBurstKey] = useState<number>(0);
+  const prevBalanceRef = useRef<number | null>(null);
+
+  const applyStateUpdate = useCallback(
+    (nextState: AppStatePayload, celebrate = false) => {
+      if (
+        prevBalanceRef.current !== null &&
+        prevBalanceRef.current !== nextState.activeMember.balance
+      ) {
+        setBalanceFlashKey((k) => k + 1);
+      }
+      prevBalanceRef.current = nextState.activeMember.balance;
+      if (celebrate) {
+        setBurstKey((k) => k + 1);
+      }
+      setState(nextState);
+    },
+    []
+  );
 
   const fetchState = useCallback(
     async (targetMemberId: string, showSpinner = true) => {
@@ -61,7 +102,7 @@ export function SkillSwapApp() {
           }
           return;
         }
-        setState(data as AppStatePayload);
+        applyStateUpdate(data as AppStatePayload);
       } catch {
         setBanner({
           kind: "error",
@@ -71,10 +112,9 @@ export function SkillSwapApp() {
         setLoading(false);
       }
     },
-    []
+    [applyStateUpdate]
   );
 
-  // Sync theme & initial state on mount
   useEffect(() => {
     let active = true;
     const savedTheme = window.localStorage.getItem("skillswap_theme");
@@ -106,7 +146,7 @@ export function SkillSwapApp() {
           }
           return;
         }
-        setState(data as AppStatePayload);
+        applyStateUpdate(data as AppStatePayload);
       } catch {
         if (!active) return;
         setBanner({
@@ -122,7 +162,7 @@ export function SkillSwapApp() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [applyStateUpdate]);
 
   const toggleDarkMode = () => {
     setDarkMode((prev) => {
@@ -142,7 +182,7 @@ export function SkillSwapApp() {
     setMemberId(nextMemberId);
     window.localStorage.setItem("skillswap_member", nextMemberId);
     setBanner(null);
-    await fetchState(nextMemberId);
+    await fetchState(nextMemberId, false);
   };
 
   const handleBookSlot = async (slotId: string): Promise<boolean> => {
@@ -166,7 +206,7 @@ export function SkillSwapApp() {
         });
         return false;
       }
-      setState(data.state);
+      applyStateUpdate(data.state, true);
       setBanner({
         kind: "success",
         text: `Booked "${data.booking.offerTitle}"! Booking ID: ${data.booking.bookingId}. ${data.booking.creditsPaid} credits deducted (New balance: ${data.booking.newBalance} cr).`,
@@ -201,7 +241,7 @@ export function SkillSwapApp() {
         });
         return;
       }
-      setState(data.state);
+      applyStateUpdate(data.state);
       const c = data.cancellation;
       setBanner({
         kind: "success",
@@ -240,7 +280,7 @@ export function SkillSwapApp() {
         });
         return;
       }
-      setState(data.state);
+      applyStateUpdate(data.state, true);
       setBanner({
         kind: "success",
         text: `Rated ${bookingId} (${data.ratingResult.rating}/5). Offer average rating is now ${data.ratingResult.averageRating.toFixed(1)}★.`,
@@ -273,7 +313,7 @@ export function SkillSwapApp() {
         });
         return;
       }
-      setState(data.state);
+      applyStateUpdate(data.state, true);
       setBanner({
         kind: "success",
         text: `Session ${data.completion.bookingId} marked Completed! +${data.completion.creditsEarned} credits added to your wallet (Balance: ${data.completion.newMentorBalance} cr).`,
@@ -317,7 +357,7 @@ export function SkillSwapApp() {
         });
         return false;
       }
-      setState(data.state);
+      applyStateUpdate(data.state, true);
       setBanner({
         kind: "success",
         text: `Published "${payload.title}" with ${data.offer.slotCount} available time slot${data.offer.slotCount === 1 ? "" : "s"}.`,
@@ -351,7 +391,7 @@ export function SkillSwapApp() {
         });
         return;
       }
-      setState(data.state);
+      applyStateUpdate(data.state);
       setBanner({
         kind: "success",
         text: "Demo data reset to starting state with fresh upcoming slots.",
@@ -398,19 +438,31 @@ export function SkillSwapApp() {
     },
   ];
 
+  const readyToCompleteCount =
+    state?.mentorBookings.filter((b) => b.canComplete).length ?? 0;
+
   return (
-    <div className="min-h-screen bg-slate-50 pb-14 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-slate-50 via-indigo-50/40 to-fuchsia-50/40 pb-14 text-slate-900 dark:from-slate-950 dark:via-indigo-950/25 dark:to-slate-950 dark:text-slate-100">
+      {/* Ambient Animated Background Glows */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+        <div className="animate-float-slow absolute -top-24 -left-24 h-80 w-80 rounded-full bg-indigo-400/15 blur-3xl dark:bg-indigo-600/15" />
+        <div
+          className="animate-float-slow absolute top-1/3 -right-28 h-96 w-96 rounded-full bg-fuchsia-400/15 blur-3xl dark:bg-fuchsia-600/15"
+          style={{ animationDelay: "-4s" }}
+        />
+      </div>
+
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur-lg dark:border-slate-800/80 dark:bg-slate-900/85">
         <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Brand */}
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-md shadow-indigo-500/20">
                 <BookOpen className="h-5 w-5" />
               </div>
               <div>
-                <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">
+                <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 bg-clip-text text-xl font-extrabold tracking-tight text-transparent dark:from-indigo-400 dark:via-violet-400 dark:to-fuchsia-400">
                   SkillSwap
                 </h1>
                 <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
@@ -420,22 +472,20 @@ export function SkillSwapApp() {
             </div>
 
             {/* Member Switcher & Utilities */}
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {state && (
                 <>
-                  <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1.5 dark:border-slate-700 dark:bg-slate-950">
+                  {/* Accessible Member Dropdown */}
+                  <div className="flex items-center gap-2 rounded-xl border border-indigo-200/80 bg-indigo-50/70 px-2.5 py-1.5 dark:border-indigo-800/60 dark:bg-slate-950">
                     <Users className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
-                    <label
-                      htmlFor="member-switcher"
-                      className="sr-only"
-                    >
+                    <label htmlFor="member-switcher" className="sr-only">
                       Switch active demo member
                     </label>
                     <select
                       id="member-switcher"
                       value={state.activeMember.id}
                       onChange={(e) => handleMemberSwitch(e.target.value)}
-                      className="bg-transparent text-xs font-semibold text-slate-900 focus:outline-none dark:text-slate-100"
+                      className="bg-transparent text-xs font-bold text-slate-900 focus:outline-none dark:text-slate-100"
                     >
                       {state.members.map((m) => (
                         <option
@@ -449,10 +499,39 @@ export function SkillSwapApp() {
                     </select>
                   </div>
 
-                  <div className="hidden items-center gap-1.5 rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 sm:inline-flex dark:bg-indigo-950/70 dark:text-indigo-300">
-                    <Coins className="h-3.5 w-3.5" />
-                    {state.activeMember.balance} cr ·{" "}
-                    {state.activeMember.activeBookingsCount}/3 active
+                  {/* Animated Balance Pill + Confetti Anchor */}
+                  <div className="relative">
+                    {burstKey > 0 && (
+                      <div
+                        key={burstKey}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-1/2 left-1/2 z-50"
+                      >
+                        {CONFETTI_PARTICLES.map((p) => (
+                          <span
+                            key={p.id}
+                            className="animate-confetti absolute h-2 w-2 rounded-full"
+                            style={
+                              {
+                                backgroundColor: p.color,
+                                "--tx": p.tx,
+                                "--ty": p.ty,
+                              } as React.CSSProperties
+                            }
+                          />
+                        ))}
+                      </div>
+                    )}
+                    <button
+                      key={balanceFlashKey}
+                      type="button"
+                      onClick={() => setActiveTab("wallet")}
+                      className="animate-credit-flash hidden items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110 sm:inline-flex"
+                    >
+                      <Coins className="h-3.5 w-3.5 text-amber-300" />
+                      {state.activeMember.balance} cr ·{" "}
+                      {state.activeMember.activeBookingsCount}/3 active
+                    </button>
                   </div>
                 </>
               )}
@@ -461,7 +540,7 @@ export function SkillSwapApp() {
                 type="button"
                 onClick={handleResetDemo}
                 disabled={busyAction === "reset" || Boolean(dbError)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 active:scale-95 disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 <RotateCcw
                   className={`h-3.5 w-3.5 ${
@@ -475,69 +554,102 @@ export function SkillSwapApp() {
                 type="button"
                 onClick={toggleDarkMode}
                 aria-label="Toggle dark mode"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 active:scale-95 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
               >
                 {darkMode ? (
                   <Sun className="h-4 w-4 text-amber-400" />
                 ) : (
-                  <Moon className="h-4 w-4" />
+                  <Moon className="h-4 w-4 text-indigo-600" />
                 )}
               </button>
             </div>
           </div>
 
-          {/* Primary Navigation Tabs */}
-          <nav
-            aria-label="Primary modules"
-            className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5"
-          >
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
-                    isActive
-                      ? "bg-indigo-600 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
-                  {item.badge !== undefined && (
-                    <span
-                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                        isActive
-                          ? "bg-white/20 text-white"
-                          : "bg-white text-slate-700 dark:bg-slate-900 dark:text-slate-300"
+          {/* Primary Navigation Tabs + 1-Click Quick Member Switch Pills */}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <nav
+              aria-label="Primary modules"
+              className="flex gap-1.5 overflow-x-auto pb-0.5"
+            >
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition active:scale-95 ${
+                      isActive
+                        ? "bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-sm shadow-indigo-500/20"
+                        : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-800"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {item.label}
+                    {item.badge !== undefined && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                          isActive
+                            ? "bg-white/25 text-white"
+                            : "bg-white text-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            {/* Quick 1-click Member Pills */}
+            {state && (
+              <div className="hidden items-center gap-1 lg:flex">
+                <span className="mr-1 text-[11px] font-semibold text-slate-400">
+                  Quick switch:
+                </span>
+                {state.members.map((m) => {
+                  const selected = m.id === state.activeMember.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => handleMemberSwitch(m.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold transition active:scale-95 ${
+                        selected
+                          ? "bg-slate-900 text-white shadow-xs dark:bg-white dark:text-slate-900"
+                          : "bg-white/80 text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700"
                       }`}
                     >
-                      {item.badge}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+                      <span
+                        className="inline-block h-2 w-2 rounded-full"
+                        style={{ backgroundColor: m.avatarColor }}
+                      />
+                      {m.name.split(" ")[0]} · {m.balance}c
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl space-y-5 px-4 pt-5 sm:px-6">
+      <main className="relative z-10 mx-auto max-w-7xl space-y-5 px-4 pt-5 sm:px-6">
         {/* Creator Credit Card (home page, near the top) */}
         <section
           aria-label="Creator credit"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200/70 bg-white px-4 py-3 shadow-xs dark:border-indigo-900/50 dark:bg-slate-900"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-white/90 px-4 py-3 shadow-xs backdrop-blur-sm dark:border-indigo-900/50 dark:bg-slate-900/90"
         >
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
-            <span className="font-bold text-indigo-700 dark:text-indigo-400">
+            <span className="inline-flex items-center gap-1.5 font-extrabold text-indigo-700 dark:text-indigo-400">
+              <Sparkles className="h-3.5 w-3.5 text-fuchsia-500" />
               Made by: Rochak Patle
             </span>
             <span className="text-slate-600 dark:text-slate-300">
               Roll / Enrollment No:{" "}
-              <strong className="font-mono text-slate-900 dark:text-white">
+              <strong className="rounded-md bg-indigo-50 px-1.5 py-0.5 font-mono text-indigo-800 dark:bg-indigo-950 dark:text-indigo-300">
                 2601040020
               </strong>
             </span>
@@ -545,14 +657,14 @@ export function SkillSwapApp() {
               Email:{" "}
               <a
                 href="mailto:rochak.patle.sot26@pwioi.com"
-                className="font-medium text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400"
+                className="font-semibold text-indigo-600 underline-offset-2 hover:underline dark:text-indigo-400"
               >
                 rochak.patle.sot26@pwioi.com
               </a>
             </span>
           </div>
           {state && (
-            <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
               <span>Viewing as:</span>
               <span
                 className="inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold text-white"
@@ -563,9 +675,16 @@ export function SkillSwapApp() {
               <strong className="text-slate-800 dark:text-slate-200">
                 {state.activeMember.name}
               </strong>
-              <span className="hidden md:inline">
-                — {state.activeMember.tagline}
-              </span>
+              {readyToCompleteCount > 0 && activeTab !== "mentor" && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("mentor")}
+                  className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 transition hover:bg-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-300"
+                >
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+                  {readyToCompleteCount} session ready in Mentor Desk →
+                </button>
+              )}
             </div>
           )}
         </section>
@@ -574,10 +693,10 @@ export function SkillSwapApp() {
         {banner && (
           <div
             role={banner.kind === "error" ? "alert" : "status"}
-            className={`flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-medium shadow-xs ${
+            className={`animate-pop-in flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-sm font-medium shadow-sm ${
               banner.kind === "success"
-                ? "border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200"
-                : "border-rose-300 bg-rose-50 text-rose-900 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
+                ? "border-emerald-300 bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-900 dark:border-emerald-800 dark:from-emerald-950/70 dark:to-teal-950/60 dark:text-emerald-200"
+                : "border-rose-300 bg-gradient-to-r from-rose-50 to-orange-50 text-rose-900 dark:border-rose-800 dark:from-rose-950/70 dark:to-orange-950/60 dark:text-rose-200"
             }`}
           >
             <div className="flex items-start gap-2.5">
@@ -620,7 +739,7 @@ export function SkillSwapApp() {
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+                className="h-52 animate-pulse rounded-2xl border border-slate-200 bg-white/80 p-4 dark:border-slate-800 dark:bg-slate-900/80"
               />
             ))}
           </div>
@@ -631,6 +750,7 @@ export function SkillSwapApp() {
                 offers={state.offers}
                 categories={state.categories}
                 activeMember={state.activeMember}
+                mySessions={state.mySessions}
                 serverNow={state.serverNow}
                 recommendedOfferIds={state.recommendedOfferIds}
                 leaderboard={state.leaderboard}
