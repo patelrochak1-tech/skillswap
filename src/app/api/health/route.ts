@@ -12,6 +12,23 @@ export async function GET() {
       serverTime: res.rows[0]?.now ?? new Date().toISOString(),
     });
   } catch (err) {
-    return handleApiError(err);
+    const response = handleApiError(err);
+    if (response.status === 503) {
+      return NextResponse.json(
+        {
+          ok: false,
+          code: "DB_NOT_CONFIGURED",
+          error:
+            "DATABASE_URL is not configured. Add your Neon PostgreSQL connection string in Vercel Environment Variables and Redeploy.",
+          envPresent: {
+            DATABASE_URL: Boolean(process.env.DATABASE_URL?.trim()),
+            POSTGRES_URL: Boolean(process.env.POSTGRES_URL?.trim()),
+            NEON_DATABASE_URL: Boolean(process.env.NEON_DATABASE_URL?.trim()),
+          },
+        },
+        { status: 503 }
+      );
+    }
+    return response;
   }
 }

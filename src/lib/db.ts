@@ -106,11 +106,20 @@ function getDevLocalAdapter(): DbAdapter | null {
   return _devLocalAdapter;
 }
 
+function getDatabaseUrl(): string | undefined {
+  const candidates = [
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+    process.env.NEON_DATABASE_URL,
+  ];
+  return candidates.find((v) => v && v.trim().length > 0)?.trim();
+}
+
 function getPool(): Pool {
-  const url = process.env.DATABASE_URL;
-  if (!url || !url.trim()) {
+  const url = getDatabaseUrl();
+  if (!url) {
     throw new DatabaseConfigError(
-      "DATABASE_URL is not configured. Add your Neon PostgreSQL connection string in .env.local or Vercel Environment Variables."
+      "DATABASE_URL is not configured. Add your Neon PostgreSQL connection string in .env.local or Vercel Environment Variables, then Redeploy."
     );
   }
   if (!_pool) {
